@@ -2,6 +2,7 @@ import json
 import asyncio
 from datetime import datetime
 from crawlee.playwright_crawler import PlaywrightCrawler, PlaywrightCrawlingContext
+from bs4 import BeautifulSoup
 import requests
 
 MASTER_FILE = "ai-tools.json"

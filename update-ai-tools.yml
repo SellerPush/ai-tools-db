@@ -23,7 +23,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests crawlee[playwright]
+          pip install requests beautifulsoup4 crawlee[playwright]
 
       - name: Install Playwright browsers
         run: playwright install --with-deps chromium

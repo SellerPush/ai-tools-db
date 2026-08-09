@@ -1,0 +1,4 @@
+requests==2.34.2
+beautifulsoup4==4.14.3
+# 0.6.x keeps the crawlee.playwright_crawler import path used by update_ai_tools.py
+crawlee[playwright]==0.6.11

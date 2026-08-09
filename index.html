@@ -33,7 +33,20 @@
             <svg className={className} fill="currentColor" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         );
 
-        const CURATED_TOOLS_URL = "https://raw.githubusercontent.com/YOUR_USERNAME/ai-tools-db/main/ai-tools.json";
+        const CURATED_TOOLS_URL = "https://raw.githubusercontent.com/SellerPush/ai-tools-db/main/ai-tools.json";
+
+        const FALLBACK_TOOLS = [
+            {"tool":"ChatGPT","category":"LLM Platform","keywords":["reasoning","multimodal","agents"],"description":"Best-in-class general-purpose AI","score":9.8,"url":"https://chat.openai.com","rank":1}
+        ];
+
+        const normalize = (entry, index) => ({
+            tool: String(entry.tool ?? "Unknown tool"),
+            category: String(entry.category ?? "Uncategorized"),
+            description: String(entry.description ?? ""),
+            url: typeof entry.url === 'string' ? entry.url : null,
+            score: Number.isFinite(Number(entry.score)) ? Number(entry.score) : 0,
+            rank: Number.isFinite(Number(entry.rank)) ? Number(entry.rank) : index + 1
+        });
 
         const AIToolsApp = () => {
             const [tools, setTools] = useState([]);
@@ -41,22 +54,30 @@
             const [category, setCategory] = useState('');
             const [sortBy, setSortBy] = useState('score');
             const [loading, setLoading] = useState(true);
+            const [error, setError] = useState(null);
 
             useEffect(() => {
+                let cancelled = false;
                 fetch(CURATED_TOOLS_URL)
-                    .then(res => res.json())
+                    .then(res => {
+                        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+                        return res.json();
+                    })
                     .then(data => {
-                        setTools(data);
+                        if (!Array.isArray(data)) throw new Error('expected a JSON array of tools');
+                        if (cancelled) return;
+                        setTools(data.map(normalize));
+                        setError(null);
                         setLoading(false);
                     })
-                    .catch(() => {
-                        // Fallback to embedded data if fetch fails
-                        setTools([
-                            {"tool":"ChatGPT","category":"LLM Platform","keywords":["reasoning","multimodal","agents"],"description":"Best-in-class general-purpose AI","score":9.8,"url":"https://chat.openai.com","rank":1},
-                            // ... add a few more fallback entries if desired
-                        ]);
+                    .catch(err => {
+                        console.error('Failed to load AI tools directory:', err);
+                        if (cancelled) return;
+                        setTools(FALLBACK_TOOLS.map(normalize));
+                        setError(`Could not load the live directory (${err.message}). Showing fallback data.`);
                         setLoading(false);
                     });
+                return () => { cancelled = true; };
             }, []);
 
             const filtered = useMemo(() => {
@@ -77,6 +98,11 @@
             return (
                 <div className="min-h-screen p-6 bg-gradient-to-b from-slate-950 to-slate-900">
                     <div className="max-w-7xl mx-auto">
+                        {error && (
+                            <div role="alert" className="mb-6 p-4 rounded-lg border border-red-700 bg-red-900/40 text-red-200 text-sm text-center">
+                                {error}
+                            </div>
+                        )}
                         <h1 className="text-4xl font-bold text-center mb-2 text-purple-400">2026 AI Tools Directory</h1>
                         <p className="text-center text-slate-400 mb-8">Auto-updated daily • {tools.length} tools</p>
 
@@ -129,9 +155,13 @@
                                                 </div>
                                             </td>
                                             <td className="p-4">
-                                                <a href={t.url} target="_blank" rel="noopener" className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 rounded text-sm font-medium transition">
-                                                    Visit <ExternalLink className="h-4 w-4"/>
-                                                </a>
+                                                {t.url ? (
+                                                    <a href={t.url} target="_blank" rel="noopener" className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 rounded text-sm font-medium transition">
+                                                        Visit <ExternalLink className="h-4 w-4"/>
+                                                    </a>
+                                                ) : (
+                                                    <span className="text-slate-500 text-sm">No link</span>
+                                                )}
                                             </td>
                                         </tr>
                                     ))}
@@ -150,7 +180,33 @@
             );
         };
 
-        ReactDOM.createRoot(document.getElementById('root')).render(<AIToolsApp />);
+        class ErrorBoundary extends React.Component {
+            constructor(props) {
+                super(props);
+                this.state = { error: null };
+            }
+            static getDerivedStateFromError(error) {
+                return { error };
+            }
+            componentDidCatch(error, info) {
+                console.error('AI Tools Directory crashed:', error, info);
+            }
+            render() {
+                if (this.state.error) {
+                    return (
+                        <div role="alert" className="p-10 text-center">
+                            <h1 className="text-2xl font-bold text-red-400 mb-2">Something went wrong</h1>
+                            <p className="text-slate-400">{String(this.state.error.message || this.state.error)}</p>
+                        </div>
+                    );
+                }
+                return this.props.children;
+            }
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(
+            <ErrorBoundary><AIToolsApp /></ErrorBoundary>
+        );
     </script>
 </body>
 </html>

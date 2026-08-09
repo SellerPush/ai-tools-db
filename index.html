@@ -21,17 +21,36 @@
     <script type="text/babel">
         const { useState, useMemo, useEffect } = React;
 
+        const Icon = ({ className, filled = false, children }) => (
+            <svg className={className} viewBox="0 0 24 24"
+                fill={filled ? "currentColor" : "none"}
+                stroke={filled ? undefined : "currentColor"}
+                strokeWidth={filled ? undefined : "2"}>
+                {children}
+            </svg>
+        );
+
         const Search = ({ className }) => (
-            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <Icon className={className}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></Icon>
         );
 
         const ExternalLink = ({ className }) => (
-            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <Icon className={className}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></Icon>
         );
 
         const Star = ({ className }) => (
-            <svg className={className} fill="currentColor" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <Icon className={className} filled><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></Icon>
         );
+
+        const FIELD_CLASS = "bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500";
+
+        const Select = ({ value, onChange, children }) => (
+            <select value={value} onChange={e => onChange(e.target.value)} className={`px-4 py-3 ${FIELD_CLASS}`}>
+                {children}
+            </select>
+        );
+
+        const includesText = (value, query) => (value || "").toLowerCase().includes(query.toLowerCase());
 
         const CURATED_TOOLS_URL = "https://raw.githubusercontent.com/YOUR_USERNAME/ai-tools-db/main/ai-tools.json";
 
@@ -62,8 +81,7 @@
             const filtered = useMemo(() => {
                 let res = tools.filter(t =>
                     (!category || t.category === category) &&
-                    (t.tool.toLowerCase().includes(search.toLowerCase()) ||
-                     t.description.toLowerCase().includes(search.toLowerCase()))
+                    (includesText(t.tool, search) || includesText(t.description, search))
                 );
                 if (sortBy === 'score') res.sort((a,b) => b.score - a.score);
                 if (sortBy === 'name') res.sort((a,b) => a.tool.localeCompare(b.tool));
@@ -88,19 +106,17 @@
                                     placeholder="Search tools..."
                                     value={search}
                                     onChange={e => setSearch(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    className={`w-full pl-10 pr-4 py-3 placeholder-slate-500 ${FIELD_CLASS}`}
                                 />
                             </div>
-                            <select value={category} onChange={e => setCategory(e.target.value)}
-                                className="px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <Select value={category} onChange={setCategory}>
                                 <option value="">All Categories</option>
                                 {categories.map(c => <option key={c} value={c}>{c}</option>)}
-                            </select>
-                            <select value={sortBy} onChange={e => setSortBy(e.target.value)}
-                                className="px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            </Select>
+                            <Select value={sortBy} onChange={setSortBy}>
                                 <option value="score">Sort by Score</option>
                                 <option value="name">Sort by Name</option>
-                            </select>
+                            </Select>
                         </div>
 
                         <div className="overflow-x-auto rounded-xl border border-slate-700 bg-slate-900/50">

@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline'; connect-src https://raw.githubusercontent.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
     <title>2026 AI Tools Directory - Auto-Updating</title>
-    <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone@7.28.5/babel.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin="anonymous" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+    <script crossorigin="anonymous" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    <script crossorigin="anonymous" integrity="sha384-mP9sW+eK08VvAmlxEkn9Kn6egvKFtnFEfW7/u9feUWAIoTvnYAzT4NwsskP+uWUd" src="https://unpkg.com/@babel/standalone@7.28.5/babel.min.js"></script>
+    <script crossorigin="anonymous" integrity="sha384-mS5Uq7sE90lgbBDN8xgf34ibEgbZo4gB3tfLY40ZRle+M188BQw8onzNHg6GUZaA" src="https://cdn.tailwindcss.com/3.4.16"></script>
     <style>
         body { margin: 0; padding: 0; background: #0f172a; color: #e2e8f0; }
         ::-webkit-scrollbar { width: 8px; }
@@ -33,7 +34,28 @@
             <svg className={className} fill="currentColor" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         );
 
-        const CURATED_TOOLS_URL = "https://raw.githubusercontent.com/YOUR_USERNAME/ai-tools-db/main/ai-tools.json";
+        const CURATED_TOOLS_URL = "https://raw.githubusercontent.com/SellerPush/ai-tools-db/main/ai-tools.json";
+
+        // Tool data is scraped from third parties: only allow plain http(s) links so a
+        // crafted entry cannot inject a javascript:/data: URL into an href.
+        const safeUrl = (url) => {
+            if (typeof url !== 'string') return null;
+            try {
+                const parsed = new URL(url, window.location.href);
+                return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : null;
+            } catch {
+                return null;
+            }
+        };
+
+        const normalize = (t) => ({
+            tool: String(t?.tool ?? ''),
+            category: String(t?.category ?? 'Uncategorized'),
+            description: String(t?.description ?? ''),
+            score: Number.isFinite(Number(t?.score)) ? Number(t.score) : 0,
+            rank: Number.isFinite(Number(t?.rank)) ? Number(t.rank) : null,
+            url: safeUrl(t?.url)
+        });
 
         const AIToolsApp = () => {
             const [tools, setTools] = useState([]);
@@ -44,17 +66,19 @@
 
             useEffect(() => {
                 fetch(CURATED_TOOLS_URL)
-                    .then(res => res.json())
+                    .then(res => {
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        return res.json();
+                    })
                     .then(data => {
-                        setTools(data);
+                        setTools(Array.isArray(data) ? data.map(normalize).filter(t => t.tool) : []);
                         setLoading(false);
                     })
                     .catch(() => {
                         // Fallback to embedded data if fetch fails
                         setTools([
-                            {"tool":"ChatGPT","category":"LLM Platform","keywords":["reasoning","multimodal","agents"],"description":"Best-in-class general-purpose AI","score":9.8,"url":"https://chat.openai.com","rank":1},
-                            // ... add a few more fallback entries if desired
-                        ]);
+                            {"tool":"ChatGPT","category":"LLM Platform","description":"Best-in-class general-purpose AI","score":9.8,"url":"https://chat.openai.com","rank":1},
+                        ].map(normalize));
                         setLoading(false);
                     });
             }, []);
@@ -118,7 +142,7 @@
                                 <tbody className="divide-y divide-slate-800">
                                     {filtered.map(t => (
                                         <tr key={t.tool} className="hover:bg-slate-800/60">
-                                            <td className="p-4">#{t.rank}</td>
+                                            <td className="p-4">{t.rank === null ? '—' : `#${t.rank}`}</td>
                                             <td className="p-4 font-medium">{t.tool}</td>
                                             <td className="p-4 text-slate-300">{t.category}</td>
                                             <td className="p-4 max-w-2xl">{t.description}</td>
@@ -129,9 +153,13 @@
                                                 </div>
                                             </td>
                                             <td className="p-4">
-                                                <a href={t.url} target="_blank" rel="noopener" className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 rounded text-sm font-medium transition">
-                                                    Visit <ExternalLink className="h-4 w-4"/>
-                                                </a>
+                                                {t.url ? (
+                                                    <a href={t.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 rounded text-sm font-medium transition">
+                                                        Visit <ExternalLink className="h-4 w-4"/>
+                                                    </a>
+                                                ) : (
+                                                    <span className="text-slate-500 text-sm">N/A</span>
+                                                )}
                                             </td>
                                         </tr>
                                     ))}

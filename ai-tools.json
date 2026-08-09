@@ -2,7 +2,12 @@
   {
     "tool": "ChatGPT",
     "category": "LLM Platform",
-    "keywords": ["reasoning", "multimodal", "agents", "enterprise"],
+    "keywords": [
+      "reasoning",
+      "multimodal",
+      "agents",
+      "enterprise"
+    ],
     "description": "Best-in-class general-purpose AI with reasoning, vision, voice, and agent workflows.",
     "score": 9.8,
     "url": "https://chat.openai.com",
@@ -13,7 +18,13 @@
   {
     "tool": "openai/gpt-oss-20b",
     "category": "Open LLM (HF)",
-    "keywords": ["transformers", "safetensors", "gpt_oss", "text-generation", "vllm"],
+    "keywords": [
+      "transformers",
+      "safetensors",
+      "gpt_oss",
+      "text-generation",
+      "vllm"
+    ],
     "description": "Hugging Face model: openai/gpt-oss-20b",
     "score": 9.7,
     "url": "https://huggingface.co/openai/gpt-oss-20b",
@@ -24,7 +35,11 @@
   {
     "tool": "Gemini",
     "category": "LLM Platform",
-    "keywords": ["multimodal", "long-context", "research"],
+    "keywords": [
+      "multimodal",
+      "long-context",
+      "research"
+    ],
     "description": "Native multimodal reasoning with deep Google ecosystem integration.",
     "score": 9.6,
     "url": "https://ai.google",
@@ -35,7 +50,13 @@
   {
     "tool": "openai/clip-vit-large-patch14",
     "category": "Open LLM (HF)",
-    "keywords": ["transformers", "pytorch", "tf", "jax", "safetensors"],
+    "keywords": [
+      "transformers",
+      "pytorch",
+      "tf",
+      "jax",
+      "safetensors"
+    ],
     "description": "Hugging Face model: openai/clip-vit-large-patch14",
     "score": 9.6,
     "url": "https://huggingface.co/openai/clip-vit-large-patch14",
@@ -46,7 +67,11 @@
   {
     "tool": "Claude",
     "category": "LLM Platform",
-    "keywords": ["reasoning", "safety", "long-context"],
+    "keywords": [
+      "reasoning",
+      "safety",
+      "long-context"
+    ],
     "description": "Strong analytical reasoning with very large context windows.",
     "score": 9.5,
     "url": "https://www.anthropic.com",
@@ -57,7 +82,13 @@
   {
     "tool": "jonatasgrosman/wav2vec2-large-xlsr-53-chinese-zh-cn",
     "category": "Open LLM (HF)",
-    "keywords": ["transformers", "pytorch", "jax", "wav2vec2", "automatic-speech-recognition"],
+    "keywords": [
+      "transformers",
+      "pytorch",
+      "jax",
+      "wav2vec2",
+      "automatic-speech-recognition"
+    ],
     "description": "Hugging Face model: jonatasgrosman/wav2vec2-large-xlsr-53-chinese-zh-cn",
     "score": 9.5,
     "url": "https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-chinese-zh-cn",
@@ -68,7 +99,13 @@
   {
     "tool": "openai-community/gpt2",
     "category": "Open LLM (HF)",
-    "keywords": ["transformers", "pytorch", "tf", "jax", "tflite"],
+    "keywords": [
+      "transformers",
+      "pytorch",
+      "tf",
+      "jax",
+      "tflite"
+    ],
     "description": "Hugging Face model: openai-community/gpt2",
     "score": 9.4,
     "url": "https://huggingface.co/openai-community/gpt2",
@@ -79,7 +116,13 @@
   {
     "tool": "facebook/contriever",
     "category": "Open LLM (HF)",
-    "keywords": ["transformers", "pytorch", "bert", "arxiv:2112.09118", "endpoints_compatible"],
+    "keywords": [
+      "transformers",
+      "pytorch",
+      "bert",
+      "arxiv:2112.09118",
+      "endpoints_compatible"
+    ],
     "description": "Hugging Face model: facebook/contriever",
     "score": 9.3,
     "url": "https://huggingface.co/facebook/contriever",
@@ -90,7 +133,13 @@
   {
     "tool": "omni-research/Tarsier2-Recap-7b",
     "category": "Open LLM (HF)",
-    "keywords": ["safetensors", "video LLM", "arxiv:2501.07888", "license:apache-2.0", "region:us"],
+    "keywords": [
+      "safetensors",
+      "video LLM",
+      "arxiv:2501.07888",
+      "license:apache-2.0",
+      "region:us"
+    ],
     "description": "Hugging Face model: omni-research/Tarsier2-Recap-7b",
     "score": 9.2,
     "url": "https://huggingface.co/omni-research/Tarsier2-Recap-7b",
@@ -101,7 +150,11 @@
   {
     "tool": "Grok",
     "category": "LLM Platform",
-    "keywords": ["realtime", "reasoning", "social"],
+    "keywords": [
+      "realtime",
+      "reasoning",
+      "social"
+    ],
     "description": "Real-time AI with access to live social and web data.",
     "score": 9.2,
     "url": "https://x.ai",
@@ -112,7 +165,11 @@
   {
     "tool": "DeepSeek",
     "category": "Open LLM",
-    "keywords": ["open", "math", "coding"],
+    "keywords": [
+      "open",
+      "math",
+      "coding"
+    ],
     "description": "High-performance open models optimized for math and coding.",
     "score": 9.1,
     "url": "https://deepseek.com",
@@ -123,7 +180,13 @@
   {
     "tool": "Qwen/Qwen3-0.6B",
     "category": "Open LLM (HF)",
-    "keywords": ["transformers", "safetensors", "qwen3", "text-generation", "conversational"],
+    "keywords": [
+      "transformers",
+      "safetensors",
+      "qwen3",
+      "text-generation",
+      "conversational"
+    ],
     "description": "Hugging Face model: Qwen/Qwen3-0.6B",
     "score": 9.1,
     "url": "https://huggingface.co/Qwen/Qwen3-0.6B",
@@ -134,7 +197,10 @@
   {
     "tool": "LLaMA",
     "category": "Open LLM",
-    "keywords": ["open-weights", "research"],
+    "keywords": [
+      "open-weights",
+      "research"
+    ],
     "description": "Foundation model powering most open-source LLM ecosystems.",
     "score": 9.0,
     "url": "https://ai.meta.com",
@@ -145,7 +211,13 @@
   {
     "tool": "BAAI/bge-m3",
     "category": "Open LLM (HF)",
-    "keywords": ["sentence-transformers", "pytorch", "onnx", "xlm-roberta", "feature-extraction"],
+    "keywords": [
+      "sentence-transformers",
+      "pytorch",
+      "onnx",
+      "xlm-roberta",
+      "feature-extraction"
+    ],
     "description": "Hugging Face model: BAAI/bge-m3",
     "score": 9.0,
     "url": "https://huggingface.co/BAAI/bge-m3",
@@ -156,7 +228,11 @@
   {
     "tool": "Mistral",
     "category": "Open LLM",
-    "keywords": ["efficient", "enterprise", "open"],
+    "keywords": [
+      "efficient",
+      "enterprise",
+      "open"
+    ],
     "description": "Efficient open models for enterprise use cases.",
     "score": 8.9,
     "url": "https://mistral.ai",
@@ -167,7 +243,13 @@
   {
     "tool": "autogluon/chronos-bolt-small",
     "category": "Open LLM (HF)",
-    "keywords": ["safetensors", "t5", "time series", "forecasting", "pretrained models"],
+    "keywords": [
+      "safetensors",
+      "t5",
+      "time series",
+      "forecasting",
+      "pretrained models"
+    ],
     "description": "Hugging Face model: autogluon/chronos-bolt-small",
     "score": 8.9,
     "url": "https://huggingface.co/autogluon/chronos-bolt-small",
@@ -178,7 +260,11 @@
   {
     "tool": "Perplexity",
     "category": "AI Search",
-    "keywords": ["search", "RAG", "citations"],
+    "keywords": [
+      "search",
+      "RAG",
+      "citations"
+    ],
     "description": "AI-native search engine with grounded answers and citations.",
     "score": 8.8,
     "url": "https://www.perplexity.ai",
@@ -189,7 +275,13 @@
   {
     "tool": "FacebookAI/roberta-base",
     "category": "Open LLM (HF)",
-    "keywords": ["transformers", "pytorch", "tf", "jax", "rust"],
+    "keywords": [
+      "transformers",
+      "pytorch",
+      "tf",
+      "jax",
+      "rust"
+    ],
     "description": "Hugging Face model: FacebookAI/roberta-base",
     "score": 8.8,
     "url": "https://huggingface.co/FacebookAI/roberta-base",
@@ -200,7 +292,10 @@
   {
     "tool": "Midjourney",
     "category": "Image Gen",
-    "keywords": ["creative", "photorealistic"],
+    "keywords": [
+      "creative",
+      "photorealistic"
+    ],
     "description": "Industry-leading artistic image generation.",
     "score": 8.7,
     "url": "https://www.midjourney.com",
@@ -211,7 +306,13 @@
   {
     "tool": "meta-llama/Llama-3.1-8B-Instruct",
     "category": "Open LLM (HF)",
-    "keywords": ["transformers", "safetensors", "llama", "text-generation", "facebook"],
+    "keywords": [
+      "transformers",
+      "safetensors",
+      "llama",
+      "text-generation",
+      "facebook"
+    ],
     "description": "Hugging Face model: meta-llama/Llama-3.1-8B-Instruct",
     "score": 8.7,
     "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
@@ -219,15 +320,13 @@
     "lastUpdated": "2026-01-19",
     "rank": 20
   },
-  // Continue with all remaining unique tools from attachments...
-  // For brevity, the full list includes items like Bingsu/adetailer (score 8.6), Runway (8.6), ElevenLabs (8.5), Pinecone (8.4), etc.
-  // From "Create a updated list...": Jasper, Copy.ai, Writesonic, Rytr, Anyword, Simplified, Peppertype.ai, Frase, Surfer SEO, Scalenut, Outranking, Copymate, Hypotenuse AI, Longshot AI, ClosersCopy, GrowthBar, Article Forge, SEO.ai, INK, Writesonic, Copymatic, Content at Scale, Copilot, Microsoft Copilot, Bard, Grok, Perplexity AI, Claude AI, Jasper AI, Copy AI, QuillBot, Grammarly, Hemingway App, Surfer SEO, Ahrefs, SEMrush, Moz, Clearscope, MarketMuse, Frase, Topic, Content Harmony, Scalenut, Outranking, WriterZen, LongShot AI, NeuronWriter, ClosersCopy, Writecream, Copysmith, Kuki AI, Replika, Cleverbot, Writesonic, Simplified, Peppertype, Copymate, Anyword, Hypotenuse AI, Article Forge, SEO.ai, INK, Content at Scale
-  // Dedup and assign scores/categories where missing (e.g., Jasper: score 8.5, category AI Writing Tools)
-  // Example for one:
   {
     "tool": "Jasper",
     "category": "AI Writing Tools",
-    "keywords": ["content", "marketing"],
+    "keywords": [
+      "content",
+      "marketing"
+    ],
     "description": "AI content generation for marketing and business writing",
     "score": 8.5,
     "url": "https://jasper.ai",
@@ -235,5 +334,4 @@
     "lastUpdated": "2026-01-19",
     "rank": 101
   }
-  // Add all ~46 unique from there
 ]

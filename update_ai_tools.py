@@ -1,6 +1,9 @@
 import json
 import asyncio
+import os
 from datetime import datetime
+from urllib.parse import urljoin, urlparse
+from bs4 import BeautifulSoup
 from crawlee.playwright_crawler import PlaywrightCrawler, PlaywrightCrawlingContext
 import requests
 
@@ -13,13 +16,33 @@ HF_MODELS_API = "https://huggingface.co/api/models?sort=downloads&direction=-1&l
 GITHUB_SEARCH_API = "https://api.github.com/search/repositories?q=artificial-intelligence+OR+llm+OR+agents+language:JavaScript+stars:%3E100&sort=stars&order=desc&per_page=20"
 
 # Ethical scraping: Add user-agent and delay
-HEADERS = {'User-Agent': 'AI-Tools-Curator/1.0 (contact: your.email@example.com)'}
+CONTACT_EMAIL = os.environ.get("CURATOR_CONTACT_EMAIL", "noreply@users.noreply.github.com")
+HEADERS = {'User-Agent': f'AI-Tools-Curator/1.0 (contact: {CONTACT_EMAIL})'}
+REQUEST_TIMEOUT = 30  # seconds; never block the scheduled job indefinitely
+
+
+def safe_url(url, base=None):
+    """Return url only if it is an absolute http(s) URL, else None.
+
+    Scraped values end up in href attributes on the published site, so anything
+    that is not plain http(s) (javascript:, data:, ...) is dropped.
+    """
+    if not isinstance(url, str) or not url.strip():
+        return None
+    candidate = urljoin(base, url.strip()) if base else url.strip()
+    parsed = urlparse(candidate)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return None
+    return candidate
 
 def load_existing():
     try:
-        with open(MASTER_FILE, 'r') as f:
+        with open(MASTER_FILE, 'r', encoding='utf-8') as f:
             return {t['tool'].lower(): t for t in json.load(f)}
     except FileNotFoundError:
+        return {}
+    except (json.JSONDecodeError, KeyError, TypeError) as e:
+        print(f"Warning: {MASTER_FILE} is not valid tool data ({e}); starting from an empty set")
         return {}
 
 def save_tools(tools_list):
@@ -40,7 +63,7 @@ async def fetch_taaft_via_crawlee():
                 name_elem = el.locator('.tool-name')
                 name = await name_elem.inner_text(timeout=5000)
                 url = await name_elem.get_attribute('href')
-                full_url = f"https://theresanaiforthat.com{url}" if url else ""
+                full_url = safe_url(url, base="https://theresanaiforthat.com")
                 desc = await el.locator('.tool-description').inner_text(timeout=5000)
                 cat_elem = el.locator('.tool-category')
                 category = await cat_elem.inner_text(timeout=5000) if await cat_elem.count() > 0 else "General"
@@ -57,7 +80,7 @@ async def fetch_taaft_via_crawlee():
                 if "agents" in category.lower() or "generative" in keywords or "agent" in keywords or "2026" in desc:
                     tools.append({
                         "tool": name.strip(),
-                        "url": full_url,
+                        "url": full_url or "",
                         "description": desc.strip(),
                         "category": category.strip(),
                         "keywords": keywords,
@@ -76,7 +99,7 @@ async def fetch_taaft_via_crawlee():
 
 def fetch_huggingface():
     try:
-        resp = requests.get(HF_MODELS_API, headers=HEADERS)
+        resp = requests.get(HF_MODELS_API, headers=HEADERS, timeout=REQUEST_TIMEOUT)
         resp.raise_for_status()
         data = resp.json()
         tools = []
@@ -100,7 +123,7 @@ def fetch_huggingface():
 
 def fetch_github():
     try:
-        resp = requests.get(GITHUB_SEARCH_API, headers=HEADERS)
+        resp = requests.get(GITHUB_SEARCH_API, headers=HEADERS, timeout=REQUEST_TIMEOUT)
         resp.raise_for_status()
         data = resp.json()
         items = data.get("items", [])
@@ -112,7 +135,7 @@ def fetch_github():
                 "keywords": item.get("topics", [])[:4],
                 "description": item.get("description", ""),
                 "score": min(10, item.get("stargazers_count", 0) / 1000),
-                "url": item["html_url"],
+                "url": safe_url(item.get("html_url", "")) or "",
                 "lastUpdated": datetime.utcnow().isoformat(),
                 "source": "GitHub"
             })
@@ -124,17 +147,26 @@ def fetch_github():
 # Optional: Add more sources (e.g., Toolify scrape)
 def fetch_toolify():
     try:
-        resp = requests.get("https://www.toolify.ai/best-ai-tools", headers=HEADERS)
+        resp = requests.get("https://www.toolify.ai/best-ai-tools", headers=HEADERS, timeout=REQUEST_TIMEOUT)
+        resp.raise_for_status()
         soup = BeautifulSoup(resp.text, 'html.parser')
         tools = []
         for item in soup.select('.tool-card'):  # Adjust based on site structure (inspect element)
-            name = item.select_one('.tool-name').text.strip()
-            url = item.select_one('a')['href']
-            desc = item.select_one('.tool-desc').text.strip()
+            name_elem = item.select_one('.tool-name')
+            link_elem = item.select_one('a')
+            desc_elem = item.select_one('.tool-desc')
+            if not name_elem or not link_elem:
+                continue
+            url = safe_url(link_elem.get('href', ''), base="https://www.toolify.ai")
+            if not url:
+                continue
             tools.append({
-                "tool": name,
-                "url": f"https://www.toolify.ai{url}",
-                "description": desc,
+                "tool": name_elem.text.strip(),
+                "url": url,
+                "description": desc_elem.text.strip() if desc_elem else "",
+                "category": "AI Tools (Toolify)",
+                "keywords": [],
+                "score": 7.0,
                 "source": "Toolify",
                 "lastUpdated": datetime.utcnow().isoformat()
             })
@@ -153,6 +185,8 @@ async def main():
     new_items.extend(fetch_toolify())  # Add this for more tools
 
     for tool in new_items:
+        if not tool.get("tool") or not safe_url(tool.get("url", "")):
+            continue
         key = tool["tool"].lower()
         if key in existing:
             existing[key].update(tool)
